@@ -38,7 +38,7 @@ jobs:
           set -euo pipefail
           docker run -d --name demo-test -p 127.0.0.1:18000:8000 demo:test
           trap 'docker logs demo-test; docker rm -f demo-test' EXIT
-          curl --retry 15 --retry-connrefused --retry-delay 1 --fail http://127.0.0.1:18000/healthz
+          curl --retry 15 --retry-all-errors --retry-max-time 45 --connect-timeout 2 --max-time 3 --retry-delay 1 --fail http://127.0.0.1:18000/healthz
           curl --fail http://127.0.0.1:18000/metrics | grep app_requests
 
   publish:
