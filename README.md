@@ -1,6 +1,6 @@
 # DevOps mini project: CI/CD, Kubernetes and monitoring on Killercoda
 
-Build a small Python HTTP API. Every application push to `main` runs tests, builds and smoke-tests a Docker image, publishes a commit-tagged image to Docker Hub, and updates the desired image in Git. Flux running inside Killercoda pulls that change and rolls out the app. Prometheus collects metrics from each app pod; Grafana displays a provisioned dashboard.
+Build a small Python HTTP API. Every application push to `master` runs tests, builds and smoke-tests a Docker image, publishes a commit-tagged image to Docker Hub, and updates the desired image in Git. Flux running inside Killercoda pulls that change and rolls out the app. Prometheus collects metrics from each app pod; Grafana displays a provisioned dashboard.
 
 ```text
 Code push -> GitHub Actions -> tests + Docker build -> Docker Hub
@@ -57,18 +57,18 @@ In the **Secrets** tab, add this repository secret:
 |---|---|
 | `DOCKERHUB_TOKEN` | The Docker Hub token from step 2 |
 
-The workflow requests `contents: write` for the publish job so it can commit the release image to `main`. The demo repository must permit this bot push. If account/organization policy blocks write permissions or branch rules require pull requests, adapt promotion to a pull request workflow before using that repository. A new personal demo repository without branch restrictions is the easiest setup.
+The workflow requests `contents: write` for the publish job so it can commit the release image to `master`. The demo repository must permit this bot push. If account/organization policy blocks write permissions or branch rules require pull requests, adapt promotion to a pull request workflow before using that repository. A new personal demo repository without branch restrictions is the easiest setup.
 
 ## 4. Push the project and complete the first CI run
 
 Extract the downloaded ZIP. Open **Git Bash** on your computer in the extracted `devops-mini-project` directory. On Linux/macOS, use your normal shell. Run:
 
 ```bash
-git init -b main
+git init -b master
 git add .
 git commit -m "Add DevOps mini project"
 git remote add origin https://github.com/YOUR_GITHUB_USERNAME/devops-mini-project.git
-git push -u origin main
+git push -u origin master
 ```
 
 Replace `YOUR_GITHUB_USERNAME` in the remote URL. Authenticate using your normal GitHub sign-in method. GitHub passwords are not used as Git HTTPS passwords. If Git requests your identity first, configure `git config user.name` and `git config user.email`, then repeat the commit.
@@ -81,7 +81,7 @@ Open the repository's **Actions** tab. Wait for **Test, build and deliver** to t
 - The `publish` job pushed `YOUR_DOCKERHUB_USERNAME/devops-mini:<40-character-commit-SHA>`.
 - A bot commit starting with `deploy: release` updated `k8s/kustomization.yaml` with your real image name and SHA.
 
-If credentials were added after the first push, use **Actions -> Test, build and deliver -> Run workflow -> main** to start another run.
+If credentials were added after the first push, use **Actions -> Test, build and deliver -> Run workflow -> master** to start another run.
 
 **Do not deploy while `newTag` still says `not-built-yet`.** The workflow fills in the image automatically. You do not need to edit the placeholder yourself.
 
@@ -106,7 +106,7 @@ bash scripts/bootstrap.sh
 bash scripts/verify.sh
 ```
 
-Replace the username before running. The bootstrap script downloads and checksum-verifies the Flux CLI, installs two controllers, generates a Grafana admin password as a Kubernetes Secret, and connects Flux to `main` and the `k8s/` directory. No GitHub token is needed inside Killercoda.
+Replace the username before running. The bootstrap script downloads and checksum-verifies the Flux CLI, installs two controllers, generates a Grafana admin password as a Kubernetes Secret, and connects Flux to `master` and the `k8s/` directory. No GitHub token is needed inside Killercoda.
 
 Expected workloads in namespace `demo`: two app pods, one Prometheus pod and one Grafana pod. Two Flux controller pods run separately in `flux-system`.
 
@@ -117,7 +117,7 @@ flux install --components=source-controller,kustomize-controller
 
 flux create source git devops-mini \
   --url="https://github.com/$GITHUB_USER/$REPO.git" \
-  --branch=main --interval=30s
+  --branch=master --interval=30s
 
 flux create kustomization devops-mini \
   --source=GitRepository/devops-mini --path=./k8s \
@@ -319,9 +319,9 @@ scripts/verify.sh                Workload and endpoint checks
 | Symptom | Check or fix |
 |---|---|
 | Action cannot log in to Docker Hub | Verify `DOCKERHUB_USERNAME` is a repository variable and `DOCKERHUB_TOKEN` is a repository secret; token needs write permission. |
-| Bot cannot push the release commit | Check GitHub token policies and branch rules; the publish job requires permission to write `main`. |
+| Bot cannot push the release commit | Check GitHub token policies and branch rules; the publish job requires permission to write `master`. |
 | `git push` on your computer is rejected | Pull the workflow's bot commit with `git pull --rebase`, resolve any conflict, then push. |
-| Flux is not Ready | Run `flux get sources git`, `flux get kustomizations`, and inspect the reported message; check the public Git URL and `main` branch. |
+| Flux is not Ready | Run `flux get sources git`, `flux get kustomizations`, and inspect the reported message; check the public Git URL and `master` branch. |
 | `ImagePullBackOff` | Use `kubectl -n demo describe pod <pod>`; verify the first workflow completed, the image tag exists and the Docker Hub repository is public. Registry rate limits can also affect pulls. |
 | Pods are Pending | Run `kubectl -n demo describe pod <pod>`; check node readiness and available resources in scheduling events. |
 | Dashboard has no request data | Generate traffic, wait at least 15 seconds, and verify Prometheus targets are Up. An error-ratio panel can show no data until an error series exists. |

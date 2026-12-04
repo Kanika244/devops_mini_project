@@ -31,7 +31,7 @@ if ! kubectl -n demo get secret grafana-admin >/dev/null 2>&1; then
 fi
 flux create source git devops-mini \
   --url="https://github.com/${GITHUB_USER}/${REPO}.git" \
-  --branch=main --interval=30s --export | kubectl apply -f -
+  --branch=master --interval=30s --export | kubectl apply -f -
 flux create kustomization devops-mini \
   --source=GitRepository/devops-mini --path=./k8s \
   --prune=true --interval=30s --wait=true --health-check-timeout=5m \
