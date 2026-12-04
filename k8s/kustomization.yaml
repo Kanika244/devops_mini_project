@@ -19,5 +19,5 @@ configMapGenerator:
       - dashboard.json
 images:
 - name: demo-app
-  newName: YOUR_DOCKERHUB_USERNAME/devops-mini
-  newTag: not-built-yet
+  newName: kanika412/devops-mini
+  newTag: 80f18e3670042ba14ebc3735f5372dde74f1ca35
