@@ -1,0 +1,17 @@
+groups:
+  - name: devops-app
+    rules:
+      - alert: AppUnavailable
+        expr: absent(up{job="devops-app"}) or (sum(up{job="devops-app"}) == 0)
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: No app instance can be scraped
+      - alert: HighErrorRate
+        expr: sum(rate(app_requests_total{job="devops-app",status="500"}[1m])) / clamp_min(sum(rate(app_requests_total{job="devops-app"}[1m])), 0.001) > 0.1
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: More than 10 percent of application requests are failing
